@@ -1,0 +1,94 @@
+# -------------------------------
+# Global
+# -------------------------------
+.DS_Store
+*.log
+*.tmp
+*.swp
+*.swo
+*.bak
+*.old
+*.pid
+*.seed
+*.err
+*.out
+*.gz
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Ignore environment files
+.env
+.env.*
+!.env.example
+
+# Ignore node_modules across all subdirectories
+node_modules/
+*/node_modules/
+
+# Ignore Python cache & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+
+# Ignore build output (React & Python)
+build/
+dist/
+frontend/dist/
+frontend/.vite/
+frontend/.cache/
+
+# Ignore IDE/editor configs
+.vscode/
+.idea/
+*.iml
+
+# Ignore OS-specific files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Ignore Docker-specific
+**/.dockerignore
+docker-compose.override.yml
+**/.env.local
+**/.env.production.local
+
+# Ignore PostgreSQL data volume (if mounted locally)
+pgdata/
+db-data/
+seed/*.sql~
+
+# Ignore temporary test files
+test-results/
+coverage/
+__tests__/
+*.pytest_cache/
+*.tox/
+
+# Ignore AWS and credentials
+.aws/
+*.pem
+*.key
+*.crt
+*.csr
+credentials.json
+
+# Ignore ESLint / TypeScript / build reports
+eslint-report.html
+tsconfig.tsbuildinfo
+npm-debug.log*
+
+# Ignore cache and lock files
+package-lock.json
+yarn.lock
+pip-wheel-metadata/
+pip-log.txt
+
+# Ignore compiled JS bundles (they’ll be generated during docker build)
+frontend/dist/bundle.js
+frontend/dist/index.html

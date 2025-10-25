@@ -1,0 +1,87 @@
+version: "3.9"
+
+name: ${PROJECT_NAME}
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./seed/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [appnet]
+
+  users:
+    container_name: users-service
+    image: 821106082324.dkr.ecr.us-east-1.amazonaws.com/user/app/image:latest
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      NODE_ENV: production
+      PORT: ${USERS_PORT}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${USERS_PORT}:4001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [appnet]
+
+  orders:
+    image: 821106082324.dkr.ecr.us-east-1.amazonaws.com/order/app/image:latest
+    container_name: orders-service
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      PORT: ${ORDERS_PORT}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${ORDERS_PORT}:4002"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4002/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [appnet]
+
+  frontend:
+    image: 821106082324.dkr.ecr.us-east-1.amazonaws.com/frontend/app/image:latest
+    container_name: frontend
+    environment:
+      REACT_APP_USERS_URL: "http://localhost:${USERS_PORT}"
+      REACT_APP_ORDERS_URL: "http://localhost:${ORDERS_PORT}"
+    depends_on:
+      users:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT}:80"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [appnet]
+
+volumes:
+  pgdata:
+
+networks:
+  appnet:
+    driver: bridge

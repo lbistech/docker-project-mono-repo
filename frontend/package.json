@@ -1,0 +1,16 @@
+{
+  "name": "frontend",
+  "version": "1.0.0",
+  "description": "Simple React frontend for Mini-Shop",
+  "main": "src/index.jsx",
+  "scripts": {
+    "build": "mkdir -p dist && echo '<!doctype html><div id=\"root\"></div><script src=\"/bundle.js\"></script>' > dist/index.html && npx esbuild src/index.jsx --bundle --outfile=dist/bundle.js --loader:.jsx=jsx"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}
